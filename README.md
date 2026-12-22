@@ -2,22 +2,19 @@
 
 팀원과 AI 에이전트(Claude Code · Codex)가 코드 · 문서 · 회의에서 지킬 규칙과, 되돌릴 수 없는 실수를 자동으로 막는 설정을 모아 둔 저장소입니다. 규칙 본문은 [`AGENTS.md`](AGENTS.md)입니다.
 
-## 서비스 저장소에 적용하는 법
+## 서비스 저장소에 적용하기
 
-1. 아래 파일을 서비스 저장소 루트에 복사합니다
-   - `AGENTS.md` · `CLAUDE.md` · `.claude/` · `.codex/`
-   - `.github/workflows/harness.yml` · `.github/slop-words.txt`
-   - `.pre-commit-config.yaml`
-   - `.gitignore`의 줄들(서비스 저장소 `.gitignore` 맨 위에)
-2. 저장소 Settings › Rules › Rulesets › Import ruleset으로 [`ruleset-main.json`](ruleset-main.json)을 가져옵니다
-3. Settings › Advanced Security(Code security)에서 Secret scanning · Push protection이 켜져 있는지 확인합니다
-4. PR 양식(`.github/pull_request_template.md`)은 이 저장소에 있으면 조직의 모든 저장소에 기본으로 적용됩니다
+1. 서비스 저장소의 최신 main에서 작업 브랜치를 만든다. 이 저장소를 수정해도 다른 저장소로 자동 복사되지 않는다.
+2. 공통 `AGENTS.md`와 기존 파트 지침을 함께 유지한다. `CLAUDE.md` 첫 줄에서 `@AGENTS.md`로 같은 지침을 불러온다.
+3. `.claude/settings.json`, `.claude/hooks/guard.mjs`, `.codex/config.toml`, `.github/tests/`, `.github/workflows/harness-checks.yml`, `.github/pull_request_template.md`의 변경을 대조한다. 로컬 개인 설정은 복사하지 않는다.
+4. 기존 `.pre-commit-config.yaml`과 `.gitignore`에 빠진 규칙만 반영한다. 서비스별 빌드와 계약 검사, 기존 필수 검사와 main 보호를 유지한다. `harness.yml`은 서비스별 기존 브랜치 허용 범위가 다르므로 통째로 덮어쓰지 않는다. `names`의 4단계 번호·하위 번호와 공통 테스트를 대조한다.
+5. 각 저장소에서 [공통 검사 사용법](AGENTS.md#공통-검사-사용법)을 따라 확인하고 PR을 열어 검토받는다. 새 검사는 우선 경고로 실행한다.
 
-## 팀원이 한 번 할 일
+## 동작 확인
 
-- 커밋 훅: `pip install pre-commit` → 저장소 폴더에서 `pre-commit install`
-- Codex: 저장소를 「신뢰한 프로젝트」로 지정해야 `.codex/config.toml`이 적용됩니다
-- Claude Code: 저장소를 열면 `.claude/settings.json`과 가드 훅이 자동으로 적용됩니다(Node.js 필요)
+- Codex는 신뢰한 저장소에서 `/hooks`로 해당 명령을 확인할 수 있다. 변경된 훅은 다시 검토한다. Claude Code도 프로젝트 훅을 지원하는 버전에서 설정과 권한을 확인한다.
+- 설치한 Git 훅은 커밋할 때 동작한다. 저장소에 파일만 복사한 다른 PC에서는 설치가 필요하다.
+- GitHub에서는 기존 필수 검사와 별도로 `harness-checks` 작업 요약을 확인한다. 실패하거나 건너뛴 항목은 경고로 표시된다.
 
 ## 규칙 바꾸기
 
