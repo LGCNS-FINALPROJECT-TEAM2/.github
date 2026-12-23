@@ -25,3 +25,9 @@ __pycache__/
 Thumbs.db
 .idea/
 .vscode/
+
+# 시크릿
+!.env.*.example
+*.jks
+*.keystore
+local.properties
